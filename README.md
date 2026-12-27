@@ -1,46 +1,50 @@
-# Breast cancer diagnosis predictor
+# Breast Cancer Predictor
 
-## Overview
+An interactive demo of a classifier for breast tumours. Move the sliders for 30 cell measurements and see how the predicted chance of malignancy changes.
 
-The Breast Cancer Diagnosis app is a machine learning-powered tool designed to assist medical professionals in diagnosing breast cancer. Using a set of measurements, the app predicts whether a breast mass is benign or malignant. It provides a visual representation of the input data using a radar chart and displays the predicted diagnosis and probability of being benign or malignant. The app can be used by manually inputting the measurements or by connecting it to a cytology lab to obtain the data directly from a machine. The connection to the laboratory machine is not a part of the app itself.
+[![CI](https://github.com/Swetanshu575/Cancer-predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/Swetanshu575/Cancer-predictor/actions/workflows/ci.yml)
 
-The app was developed as a machine learning exercice from the public dataset [Breast Cancer Wisconsin (Diagnostic) Data Set](https://www.kaggle.com/datasets/uciml/breast-cancer-wisconsin-data). Note that this dataset may not be reliable as this project was developed for educational purposes in the field of machine learning only and not for professional use.
+> A learning project. It is not a medical device and must not be used to diagnose anyone.
 
-A live version of the application can be found on [Streamlit Community Cloud](https://alejandro-ao-streamlit-cancer-predict-appmain-uitjy1.streamlit.app/). 
+## Results
 
-## Installation
+Logistic regression with standardised inputs, on 569 tumours (212 malignant):
 
-You can run this inside a virtual environment to make it easier to manage dependencies. I recommend using `conda` to create a new environment and install the required packages. You can create a new environment called `breast-cancer-diagnosis` by running:
+| Measure | 5-fold cross-validation | Held-out 20% |
+| --- | --- | --- |
+| Accuracy | 97.4% | 96.5% |
+| Malignant cases found (recall) | 94.4% | 92.9% |
+| ROC AUC | 0.995 | 0.996 |
 
-```bash
-conda create -n breast-cancer-diagnosis python=3.10 
-```
+About 1 in 18 malignant tumours is missed in cross-validation, which is the number that matters most here. Run `python predictor.py` to reproduce the table.
 
-Then, activate the environment:
-
-```bash
-conda activate breast-cancer-diagnosis
-```
-
-Then, activate the environment:
+## Run it
 
 ```bash
-conda activate breast-cancer-diagnosis
-```
-
-To install the required packages, run:
-
-```bash
+git clone https://github.com/Swetanshu575/Cancer-predictor.git
+cd Cancer-predictor
 pip install -r requirements.txt
-```
-
-This will install all the necessary dependencies, including Streamlit, OpenCV, and scikit-image.
-
-## Usage
-To start the app, simply run the following command:
-
-```bash
 streamlit run app/main.py
 ```
 
-This will launch the app in your default web browser. You can then upload an image of cells to analyze and adjust the various settings to customize the analysis. Once you are satisfied with the results, you can export the measurements to a CSV file for further analysis.
+Or with Docker:
+
+```bash
+docker build -t cancer-predictor .
+docker run -p 8501:8501 cancer-predictor
+```
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `app/main.py` | Streamlit interface |
+| `predictor.py` | Data loading, model and evaluation |
+| `data/data.csv` | Breast Cancer Wisconsin (Diagnostic) dataset |
+
+The scaler is fitted inside each training fold, so the test data does not leak into the scores.
+
+## Credits
+
+- Data: [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic), UCI Machine Learning Repository.
+- The first version followed a tutorial project by [Alejandro AO](https://github.com/alejandro-ao). The model code, evaluation, tests and interface have since been rewritten.
